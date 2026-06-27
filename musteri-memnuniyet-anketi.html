@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Müşteri Memnuniyet Anketi | Model Ambalaj</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(#e8e8e8 1px, transparent 1px),
+        linear-gradient(90deg, #e8e8e8 1px, transparent 1px);
+      background-size: 72px 72px;
+    }
+
+    /* ── SAYFA HEADER ── */
+    .page-header {
+      width: 100%;
+      background: #1a5e1a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 40px;
+    }
+    .page-header-title { font-size: 16px; font-weight: 700; color: #fff; letter-spacing: .01em; }
+    .page-header-logo { height: 44px; width: auto; }
+
+    /* ── KART ALANI ── */
+    .page-content {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 48px 16px 80px;
+    }
+
+    /* ── KART ── */
+    .survey-card {
+      background: #fff;
+      border-radius: 24px;
+      box-shadow: rgba(0,0,0,0.1) 0px 20px 50px -12px;
+      width: 100%;
+      max-width: 945px;
+      overflow: hidden;
+      border: none;
+    }
+
+    /* ── KART ÜSTÜ: logo + dil ── */
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 40px;
+    }
+    .card-logo { height: 36px; width: auto; max-width: 160px; object-fit: contain; }
+
+    .lang-btns { display: flex; gap: 6px; }
+    .lang-btn {
+      display: flex; align-items: center; gap: 5px;
+      padding: 5px 12px; border-radius: 6px;
+      font-size: 12px; font-weight: 600; font-family: inherit;
+      cursor: pointer; border: 1.5px solid #e0e0e0;
+      background: #fff; color: #444; transition: all .15s;
+    }
+    .lang-btn.active { border-color: #1C5C1C; color: #1C5C1C; background: #f0f7f0; }
+    .lang-btn img { width: 18px; height: 13px; border-radius: 2px; object-fit: cover; }
+
+    /* ── EKRANLAR ── */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* ── INTRO ── */
+    .intro-img-wrap {
+      width: 100%;
+      overflow: hidden;
+    }
+    .intro-img {
+      display: block;
+      width: 100%;
+      height: 480px;
+      object-fit: cover;
+      object-position: center;
+    }
+    .intro-body { padding: 32px 40px 12px; }
+    .intro-body h2 { font-size: 22px; font-weight: 700; color: #1a1a1a; margin-bottom: 12px; }
+    .intro-body p { font-size: 15px; line-height: 1.75; color: #555; }
+    .intro-footer { padding: 20px 40px 40px; display: flex; justify-content: flex-end; }
+
+    .btn-start {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #2E7D32; color: #fff; border: none;
+      padding: 12px 26px; font-family: inherit; font-size: 14px;
+      font-weight: 600; border-radius: 8px; cursor: pointer; transition: background .2s;
+    }
+    .btn-start:hover { background: #1b5e20; }
+
+    /* ── BÖLÜM BAŞLIĞI ── */
+    .section-head { padding: 24px 40px 0; }
+    .section-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .section-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: #e8f5e9; display: flex; align-items: center;
+      justify-content: center; flex-shrink: 0;
+    }
+    .section-icon svg { width: 16px; height: 16px; stroke: #2E7D32; }
+    .section-title { font-size: 16px; font-weight: 700; color: #1a1a1a; }
+    .section-sub { font-size: 13px; color: #888; margin-top: 2px; margin-bottom: 18px; }
+
+    /* ── PROGRESS ── */
+    .progress-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 40px; background: #fafafa;
+      border-top: 1px solid #f0f0f0; border-bottom: 1px solid #f0f0f0;
+    }
+    .progress-pct { font-size: 13px; font-weight: 700; color: #2E7D32; min-width: 34px; }
+    .progress-track { flex: 1; height: 5px; background: #e5e5e5; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: #2E7D32; border-radius: 99px; transition: width .4s ease; }
+    .progress-note { font-size: 11px; font-weight: 600; color: #4CAF50; }
+
+    /* ── SORULAR ── */
+    .questions { padding: 20px 40px 4px; }
+    .q-block {
+      background: #fff; border: 1.5px solid #ebebeb;
+      border-radius: 10px; padding: 18px 20px 12px; margin-bottom: 14px;
+    }
+    .q-title { font-size: 14px; font-weight: 600; color: #1a1a1a; margin-bottom: 14px; line-height: 1.5; }
+    .q-num { color: #2E7D32; }
+
+    .radio-opt {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 14px; border: 1.5px solid #e8e8e8;
+      border-radius: 8px; margin-bottom: 7px; cursor: pointer;
+      transition: border-color .12s, background .12s;
+    }
+    .radio-opt:last-child { margin-bottom: 0; }
+    .radio-opt:hover { border-color: #4CAF50; background: #f1faf1; }
+    .radio-opt.sel { border-color: #2E7D32; background: #e8f5e9; }
+    .radio-opt input[type="radio"] {
+      appearance: none; -webkit-appearance: none;
+      width: 17px; height: 17px; border: 2px solid #ccc;
+      border-radius: 50%; flex-shrink: 0; cursor: pointer;
+    }
+    .radio-opt input[type="radio"]:checked {
+      border-color: #2E7D32; background: #2E7D32; box-shadow: inset 0 0 0 3px #fff;
+    }
+    .radio-opt span { font-size: 14px; color: #222; }
+
+    /* ── TEXTAREA ── */
+    .ta-block {
+      background: #fff; border: 1.5px solid #ebebeb;
+      border-radius: 10px; padding: 18px 20px 16px; margin-bottom: 14px;
+    }
+    .survey-ta {
+      width: 100%; min-height: 110px; border: 1.5px solid #e8e8e8;
+      border-radius: 8px; padding: 12px 14px; font-family: inherit;
+      font-size: 14px; color: #222; resize: vertical; outline: none;
+    }
+    .survey-ta:focus { border-color: #2E7D32; }
+    .survey-ta::placeholder { color: #aaa; }
+
+    /* ── NAV BUTONLAR ── */
+    .survey-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 40px 36px; border-top: 1px solid #f0f0f0;
+    }
+    .btn-back {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: none; border: none; font-family: inherit;
+      font-size: 14px; color: #999; cursor: pointer; padding: 8px 2px;
+    }
+    .btn-back:hover { color: #333; }
+    .btn-next {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #4CAF50; color: #fff; border: none;
+      padding: 12px 26px; font-family: inherit; font-size: 14px;
+      font-weight: 600; border-radius: 8px; cursor: pointer; transition: background .2s;
+    }
+    .btn-next:hover { background: #2E7D32; }
+    .btn-send {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #2E7D32; color: #fff; border: none;
+      padding: 12px 26px; font-family: inherit; font-size: 14px;
+      font-weight: 600; border-radius: 8px; cursor: pointer; transition: background .2s;
+    }
+    .btn-send:hover { background: #1b5e20; }
+
+    /* ── TEŞEKKÜR ── */
+    .thankyou { padding: 56px 36px 60px; text-align: center; }
+    .ty-icon {
+      width: 68px; height: 68px; background: #e8f5e9; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; margin: 0 auto 24px;
+    }
+    .ty-icon svg { width: 32px; height: 32px; stroke: #2E7D32; }
+    .thankyou h2 { font-size: 24px; font-weight: 700; color: #1a1a1a; margin-bottom: 14px; }
+    .thankyou p { font-size: 14px; line-height: 1.75; color: #555; max-width: 460px; margin: 0 auto 28px; }
+    .btn-home {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #2E7D32; color: #fff; border: none;
+      padding: 12px 26px; font-family: inherit; font-size: 14px;
+      font-weight: 600; border-radius: 8px; cursor: pointer;
+      text-decoration: none; transition: background .2s;
+    }
+    .btn-home:hover { background: #1b5e20; }
+
+    /* ── TOAST ── */
+    .toast {
+      display: none; position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%); background: #c62828; color: #fff;
+      padding: 11px 22px; border-radius: 8px; font-size: 13px;
+      font-weight: 500; z-index: 999; box-shadow: 0 4px 16px rgba(0,0,0,.2);
+      white-space: nowrap;
+    }
+    .toast.show { display: block; }
+
+    /* ── FOOTER ── */
+    .page-footer {
+      background: #1a5e1a;
+      padding: 56px 80px 0;
+      margin-top: auto;
+    }
+    .footer-top {
+      display: grid;
+      grid-template-columns: 1.4fr 1.2fr 1fr;
+      gap: 60px;
+      padding-bottom: 48px;
+    }
+    .footer-col-title {
+      font-size: 15px; font-weight: 700; color: #fff;
+      margin-bottom: 18px; letter-spacing: .01em;
+    }
+    .footer-col-text {
+      font-size: 13px; color: rgba(255,255,255,0.7);
+      line-height: 1.8;
+    }
+    .footer-links-grid { display: flex; gap: 40px; }
+    .footer-links-col { display: flex; flex-direction: column; gap: 10px; }
+    .footer-links-col a {
+      font-size: 13px; color: rgba(255,255,255,0.7);
+      text-decoration: none; transition: color .15s;
+    }
+    .footer-links-col a:hover { color: #fff; }
+    .footer-email-wrap { display: flex; gap: 0; margin-top: 4px; }
+    .footer-email-input {
+      flex: 1; padding: 10px 16px; border: 1px solid rgba(255,255,255,0.3);
+      border-right: none; border-radius: 6px 0 0 6px;
+      background: rgba(255,255,255,0.1); color: #fff;
+      font-family: inherit; font-size: 13px; outline: none;
+    }
+    .footer-email-input::placeholder { color: rgba(255,255,255,0.5); }
+    .footer-email-btn {
+      padding: 10px 20px; background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3); border-radius: 0 6px 6px 0;
+      color: #fff; font-family: inherit; font-size: 13px;
+      font-weight: 600; cursor: pointer; transition: background .15s;
+    }
+    .footer-email-btn:hover { background: rgba(255,255,255,0.25); }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.15);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 0;
+    }
+    .footer-bottom-left { display: flex; align-items: center; gap: 10px; }
+    .footer-bottom-logo { height: 28px; width: auto; opacity: .85; }
+    .footer-bottom-copy { font-size: 12px; color: rgba(255,255,255,0.6); }
+    .footer-bottom-copy a { color: rgba(255,255,255,0.85); text-decoration: none; }
+    .footer-bottom-right { display: flex; gap: 20px; }
+    .footer-bottom-right a {
+      font-size: 12px; color: rgba(255,255,255,0.6);
+      text-decoration: none; transition: color .15s;
+    }
+    .footer-bottom-right a:hover { color: #fff; }
+
+    @media (max-width: 520px) {
+      .page-header { padding: 12px 16px; }
+      .page-header-title { font-size: 13px; }
+      .page-content { padding: 20px 8px 60px; }
+      .card-top, .intro-body, .intro-footer, .section-head,
+      .questions, .survey-nav, .progress-row { padding-left: 18px; padding-right: 18px; }
+      .thankyou { padding: 40px 18px 48px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SAYFA HEADER -->
+<div class="page-header">
+  <span class="page-header-title" data-i18n="header">Model Packaging | Customer Panel</span>
+  <img class="page-header-logo"
+       src="https://modelambalajpanel.com.tr/Content/assets/img/model-white-logo.png"
+       alt="Model Ambalaj">
+</div>
+
+<div class="page-content">
+<div class="survey-card">
+
+  <!-- KART ÜSTÜ -->
+  <div class="card-top">
+    <img class="card-logo"
+         src="https://static.wixstatic.com/media/d123f9_9ca1fb936dd2447fa5441cc43bfe9e14~mv2.png"
+         alt="Model Ambalaj">
+    <div class="lang-btns">
+      <button class="lang-btn active" onclick="setLang('tr')">
+        <img src="https://modelambalajpanel.com.tr/Content/assets/media/flags/218-turkey.svg" alt="TR"> TR
+      </button>
+      <button class="lang-btn" onclick="setLang('en')">
+        <img src="https://modelambalajpanel.com.tr/Content/assets/media/flags/260-united-kingdom.svg" alt="EN"> EN
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ INTRO ══ -->
+  <div class="screen active" id="s-intro">
+    <div class="intro-img-wrap">
+      <img class="intro-img"
+           src="https://modelambalajpanel.com.tr/Content/assets/img/model_fidan_1.webp"
+           alt="Müşteri Memnuniyet Anketi">
+    </div>
+    <div class="intro-body">
+      <h2 data-i18n="intro_title">Değerli Pırıl Başıbüyük,</h2>
+      <p data-i18n="intro_text">Model Ambalaj olarak, size en iyi hizmeti sunmayı hedefliyoruz. Bu doğrultuda, görüşlerinizi öğrenmek için aşağıdaki anketi hazırladık. Cevaplarınız, hizmet kalitemizi geliştirmemize yardımcı olacaktır. İlginiz için teşekkür eder, iş birliğimizin devamını dileriz.</p>
+    </div>
+    <div class="intro-footer">
+      <button class="btn-start" onclick="go(0)">
+        <span data-i18n="btn_start">Başla</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ BÖLÜM 1: Genel Değerlendirme ══ -->
+  <div class="screen" id="s-0">
+    <div class="section-head">
+      <div class="section-meta">
+        <div class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+        <span class="section-title" data-i18n="s0_title">Genel Değerlendirme</span>
+      </div>
+      <p class="section-sub" data-i18n="s0_sub">Genel performansımızı nasıl değerlendirirsiniz?</p>
+    </div>
+    <div class="progress-row">
+      <span class="progress-pct">%0</span>
+      <div class="progress-track"><div class="progress-fill" style="width:0%"></div></div>
+    </div>
+    <div class="questions">
+      <div class="q-block">
+        <p class="q-title"><span class="q-num">1.</span> <span data-i18n="s0q1">Firmamızın güvenilirlik imajını nasıl değerlendirirsiniz ?</span></p>
+        <label class="radio-opt"><input type="radio" name="s0q1"><span data-i18n="opt_vg">Çok İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s0q1"><span data-i18n="opt_g">İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s0q1"><span data-i18n="opt_m">Orta</span></label>
+        <label class="radio-opt"><input type="radio" name="s0q1"><span data-i18n="opt_b">Kötü</span></label>
+        <label class="radio-opt"><input type="radio" name="s0q1"><span data-i18n="opt_vb">Çok Kötü</span></label>
+      </div>
+      <div class="q-block">
+        <p class="q-title"><span class="q-num">2.</span> <span data-i18n="s0q2">Firmamızın yeniliklere ve gelişmelere açıklığını nasıl değerlendirirsiniz ?</span></p>
+        <label class="radio-opt"><input type="radio" name="s0q2"><span data-i18n="opt_vg">Çok İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s0q2"><span data-i18n="opt_g">İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s0q2"><span data-i18n="opt_m">Orta</span></label>
+        <label class="radio-opt"><input type="radio" name="s0q2"><span data-i18n="opt_b">Kötü</span></label>
+        <label class="radio-opt"><input type="radio" name="s0q2"><span data-i18n="opt_vb">Çok Kötü</span></label>
+      </div>
+      <div class="q-block">
+        <p class="q-title"><span class="q-num">3.</span> <span data-i18n="s0q3">Firmamızda aradığınız kişiye kolayca ulaşabiliyor musunuz ?</span></p>
+        <label class="radio-opt"><input type="radio" name="s0q3"><span data-i18n="opt_vg">Çok İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s0q3"><span data-i18n="opt_g">İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s0q3"><span data-i18n="opt_m">Orta</span></label>
+        <label class="radio-opt"><input type="radio" name="s0q3"><span data-i18n="opt_b">Kötü</span></label>
+        <label class="radio-opt"><input type="radio" name="s0q3"><span data-i18n="opt_vb">Çok Kötü</span></label>
+      </div>
+      <div class="q-block">
+        <p class="q-title"><span class="q-num">4.</span> <span data-i18n="s0q4">Sunduğumuz ürün/hizmetlerin fayda-maliyet oranını nasıl değerlendirirsiniz ?</span></p>
+        <label class="radio-opt"><input type="radio" name="s0q4"><span data-i18n="opt_vg">Çok İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s0q4"><span data-i18n="opt_g">İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s0q4"><span data-i18n="opt_m">Orta</span></label>
+        <label class="radio-opt"><input type="radio" name="s0q4"><span data-i18n="opt_b">Kötü</span></label>
+        <label class="radio-opt"><input type="radio" name="s0q4"><span data-i18n="opt_vb">Çok Kötü</span></label>
+      </div>
+      <div class="q-block">
+        <p class="q-title"><span class="q-num">5.</span> <span data-i18n="s0q5">Problemlere çözüm odaklı yaklaşımımızı nasıl değerlendirirsiniz ?</span></p>
+        <label class="radio-opt"><input type="radio" name="s0q5"><span data-i18n="opt_vg">Çok İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s0q5"><span data-i18n="opt_g">İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s0q5"><span data-i18n="opt_m">Orta</span></label>
+        <label class="radio-opt"><input type="radio" name="s0q5"><span data-i18n="opt_b">Kötü</span></label>
+        <label class="radio-opt"><input type="radio" name="s0q5"><span data-i18n="opt_vb">Çok Kötü</span></label>
+      </div>
+    </div>
+    <div class="survey-nav">
+      <button class="btn-back" onclick="goIntro()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        <span data-i18n="btn_back">Geri</span>
+      </button>
+      <button class="btn-next" onclick="go(1)">
+        <span data-i18n="btn_next">İleri</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ BÖLÜM 2: Ürün Kalitesi ══ -->
+  <div class="screen" id="s-1">
+    <div class="section-head">
+      <div class="section-meta">
+        <div class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+        <span class="section-title" data-i18n="s1_title">Ürün Kalitesi</span>
+      </div>
+      <p class="section-sub" data-i18n="s1_sub">Ürün kalitelerimizi nasıl buluyorsunuz?</p>
+    </div>
+    <div class="progress-row">
+      <span class="progress-pct">%31</span>
+      <div class="progress-track"><div class="progress-fill" style="width:31%"></div></div>
+    </div>
+    <div class="questions">
+      <div class="q-block">
+        <p class="q-title"><span class="q-num">1.</span> <span data-i18n="s1q1">Ürünlerimizin istenilen kalite değerlerine uygunluğunu nasıl değerlendirirsiniz ?</span></p>
+        <label class="radio-opt"><input type="radio" name="s1q1"><span data-i18n="opt_vg">Çok İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s1q1"><span data-i18n="opt_g">İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s1q1"><span data-i18n="opt_m">Orta</span></label>
+        <label class="radio-opt"><input type="radio" name="s1q1"><span data-i18n="opt_b">Kötü</span></label>
+        <label class="radio-opt"><input type="radio" name="s1q1"><span data-i18n="opt_vb">Çok Kötü</span></label>
+      </div>
+      <div class="q-block">
+        <p class="q-title"><span class="q-num">2.</span> <span data-i18n="s1q2">Ürünlerimizin ambalajlama ve tanımlama kalitesinin beklentilere uygunluğunu nasıl değerlendirirsiniz ?</span></p>
+        <label class="radio-opt"><input type="radio" name="s1q2"><span data-i18n="opt_vg">Çok İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s1q2"><span data-i18n="opt_g">İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s1q2"><span data-i18n="opt_m">Orta</span></label>
+        <label class="radio-opt"><input type="radio" name="s1q2"><span data-i18n="opt_b">Kötü</span></label>
+        <label class="radio-opt"><input type="radio" name="s1q2"><span data-i18n="opt_vb">Çok Kötü</span></label>
+      </div>
+      <div class="q-block">
+        <p class="q-title"><span class="q-num">3.</span> <span data-i18n="s1q3">Ürün güvenliği ve hijyen standartlarımızı nasıl değerlendirirsiniz ?</span></p>
+        <label class="radio-opt"><input type="radio" name="s1q3"><span data-i18n="opt_vg">Çok İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s1q3"><span data-i18n="opt_g">İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s1q3"><span data-i18n="opt_m">Orta</span></label>
+        <label class="radio-opt"><input type="radio" name="s1q3"><span data-i18n="opt_b">Kötü</span></label>
+        <label class="radio-opt"><input type="radio" name="s1q3"><span data-i18n="opt_vb">Çok Kötü</span></label>
+      </div>
+      <div class="q-block">
+        <p class="q-title"><span class="q-num">4.</span> <span data-i18n="s1q4">Ürün kalitesinde standardizasyon seviyemizi nasıl değerlendirirsiniz ?</span></p>
+        <label class="radio-opt"><input type="radio" name="s1q4"><span data-i18n="opt_vg">Çok İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s1q4"><span data-i18n="opt_g">İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s1q4"><span data-i18n="opt_m">Orta</span></label>
+        <label class="radio-opt"><input type="radio" name="s1q4"><span data-i18n="opt_b">Kötü</span></label>
+        <label class="radio-opt"><input type="radio" name="s1q4"><span data-i18n="opt_vb">Çok Kötü</span></label>
+      </div>
+    </div>
+    <div class="survey-nav">
+      <button class="btn-back" onclick="go(0)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        <span data-i18n="btn_back">Geri</span>
+      </button>
+      <button class="btn-next" onclick="go(2)">
+        <span data-i18n="btn_next">İleri</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ BÖLÜM 3: Sipariş ve Teslimat ══ -->
+  <div class="screen" id="s-2">
+    <div class="section-head">
+      <div class="section-meta">
+        <div class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
+        <span class="section-title" data-i18n="s2_title">Sipariş ve Teslimat</span>
+      </div>
+      <p class="section-sub" data-i18n="s2_sub">Sipariş ve teslimat süreçlerimizi nasıl değerlendirirsiniz?</p>
+    </div>
+    <div class="progress-row">
+      <span class="progress-pct">%56</span>
+      <div class="progress-track"><div class="progress-fill" style="width:56%"></div></div>
+    </div>
+    <div class="questions">
+      <div class="q-block">
+        <p class="q-title"><span class="q-num">1.</span> <span data-i18n="s2q1">Siparişlerinize hızlı onay verilmesini nasıl değerlendirirsiniz ?</span></p>
+        <label class="radio-opt"><input type="radio" name="s2q1"><span data-i18n="opt_vg">Çok İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s2q1"><span data-i18n="opt_g">İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s2q1"><span data-i18n="opt_m">Orta</span></label>
+        <label class="radio-opt"><input type="radio" name="s2q1"><span data-i18n="opt_b">Kötü</span></label>
+        <label class="radio-opt"><input type="radio" name="s2q1"><span data-i18n="opt_vb">Çok Kötü</span></label>
+      </div>
+      <div class="q-block">
+        <p class="q-title"><span class="q-num">2.</span> <span data-i18n="s2q2">Beklenmedik durumlarda tarafınıza yapılan bilgilendirmeyi nasıl değerlendirirsiniz ?</span></p>
+        <label class="radio-opt"><input type="radio" name="s2q2"><span data-i18n="opt_vg">Çok İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s2q2"><span data-i18n="opt_g">İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s2q2"><span data-i18n="opt_m">Orta</span></label>
+        <label class="radio-opt"><input type="radio" name="s2q2"><span data-i18n="opt_b">Kötü</span></label>
+        <label class="radio-opt"><input type="radio" name="s2q2"><span data-i18n="opt_vb">Çok Kötü</span></label>
+      </div>
+      <div class="q-block">
+        <p class="q-title"><span class="q-num">3.</span> <span data-i18n="s2q3">Sevkiyatlarda termin sürelerine uyumumuzu nasıl değerlendirirsiniz ?</span></p>
+        <label class="radio-opt"><input type="radio" name="s2q3"><span data-i18n="opt_vg">Çok İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s2q3"><span data-i18n="opt_g">İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s2q3"><span data-i18n="opt_m">Orta</span></label>
+        <label class="radio-opt"><input type="radio" name="s2q3"><span data-i18n="opt_b">Kötü</span></label>
+        <label class="radio-opt"><input type="radio" name="s2q3"><span data-i18n="opt_vb">Çok Kötü</span></label>
+      </div>
+    </div>
+    <div class="survey-nav">
+      <button class="btn-back" onclick="go(1)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        <span data-i18n="btn_back">Geri</span>
+      </button>
+      <button class="btn-next" onclick="go(3)">
+        <span data-i18n="btn_next">İleri</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ BÖLÜM 4: Şikayet Yönetimi ══ -->
+  <div class="screen" id="s-3">
+    <div class="section-head">
+      <div class="section-meta">
+        <div class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <span class="section-title" data-i18n="s3_title">Şikayet Yönetimi</span>
+      </div>
+      <p class="section-sub" data-i18n="s3_sub">Olası sorunlardaki çözüm yaklaşımımızı nasıl buluyorsunuz?</p>
+    </div>
+    <div class="progress-row">
+      <span class="progress-pct">%75</span>
+      <div class="progress-track"><div class="progress-fill" style="width:75%"></div></div>
+      <span class="progress-note" data-i18n="last4">Son 4 yanıt!</span>
+    </div>
+    <div class="questions">
+      <div class="q-block">
+        <p class="q-title"><span class="q-num">1.</span> <span data-i18n="s3q1">Müşteri şikayetlerine gösterdiğimiz duyarlılığı nasıl değerlendirirsiniz ?</span></p>
+        <label class="radio-opt"><input type="radio" name="s3q1"><span data-i18n="opt_vg">Çok İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s3q1"><span data-i18n="opt_g">İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s3q1"><span data-i18n="opt_m">Orta</span></label>
+        <label class="radio-opt"><input type="radio" name="s3q1"><span data-i18n="opt_b">Kötü</span></label>
+        <label class="radio-opt"><input type="radio" name="s3q1"><span data-i18n="opt_vb">Çok Kötü</span></label>
+      </div>
+      <div class="q-block">
+        <p class="q-title"><span class="q-num">2.</span> <span data-i18n="s3q2">Şikayetler için alınan düzeltici faaliyetlerin zamanında gerçekleştirilmesini nasıl değerlendirirsiniz ?</span></p>
+        <label class="radio-opt"><input type="radio" name="s3q2"><span data-i18n="opt_vg">Çok İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s3q2"><span data-i18n="opt_g">İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s3q2"><span data-i18n="opt_m">Orta</span></label>
+        <label class="radio-opt"><input type="radio" name="s3q2"><span data-i18n="opt_b">Kötü</span></label>
+        <label class="radio-opt"><input type="radio" name="s3q2"><span data-i18n="opt_vb">Çok Kötü</span></label>
+      </div>
+      <div class="q-block">
+        <p class="q-title"><span class="q-num">3.</span> <span data-i18n="s3q3">Gerçekleştirilen düzeltici faaliyetlerle ilgili bilgilendirmeyi nasıl değerlendirirsiniz ?</span></p>
+        <label class="radio-opt"><input type="radio" name="s3q3"><span data-i18n="opt_vg">Çok İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s3q3"><span data-i18n="opt_g">İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s3q3"><span data-i18n="opt_m">Orta</span></label>
+        <label class="radio-opt"><input type="radio" name="s3q3"><span data-i18n="opt_b">Kötü</span></label>
+        <label class="radio-opt"><input type="radio" name="s3q3"><span data-i18n="opt_vb">Çok Kötü</span></label>
+      </div>
+      <div class="q-block">
+        <p class="q-title"><span class="q-num">4.</span> <span data-i18n="s3q4">Şikayetler için alınan düzeltici faaliyetlerin etkinliğini nasıl değerlendirirsiniz ?</span></p>
+        <label class="radio-opt"><input type="radio" name="s3q4"><span data-i18n="opt_vg">Çok İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s3q4"><span data-i18n="opt_g">İyi</span></label>
+        <label class="radio-opt"><input type="radio" name="s3q4"><span data-i18n="opt_m">Orta</span></label>
+        <label class="radio-opt"><input type="radio" name="s3q4"><span data-i18n="opt_b">Kötü</span></label>
+        <label class="radio-opt"><input type="radio" name="s3q4"><span data-i18n="opt_vb">Çok Kötü</span></label>
+      </div>
+      <div class="ta-block">
+        <p class="q-title" style="margin-bottom:10px"><span class="q-num">5.</span></p>
+        <textarea class="survey-ta" id="ta-comments" data-i18n-ph="ta_ph" placeholder="Görüşlerinizi buraya yazabilirsiniz... (İsteğe bağlı)"></textarea>
+      </div>
+    </div>
+    <div class="survey-nav">
+      <button class="btn-back" onclick="go(2)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        <span data-i18n="btn_back">Geri</span>
+      </button>
+      <button class="btn-send" onclick="submitSurvey()">
+        <span data-i18n="btn_send">Gönder</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ TEŞEKKÜR ══ -->
+  <div class="screen" id="s-ty">
+    <div class="thankyou">
+      <div class="ty-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </div>
+      <h2 data-i18n="ty_title">Teşekkür Ederiz!</h2>
+      <p data-i18n="ty_text">Anketimize katılımınız için teşekkür ederiz. Değerli geri bildiriminiz doğrultusunda firmanızın adını en iyi şekilde temsil etmeye devam edeceğiz.</p>
+      <a class="btn-home" href="#" data-i18n="btn_home">Ana Sayfaya Dön</a>
+    </div>
+  </div>
+
+</div><!-- /survey-card -->
+</div><!-- /page-content -->
+
+<div class="toast" id="toast" data-i18n="toast">Lütfen tüm soruları cevaplayın.</div>
+
+<!-- FOOTER -->
+<footer class="page-footer">
+  <div class="footer-top">
+    <!-- Hakkımızda -->
+    <div>
+      <p class="footer-col-title" data-i18n="footer_about_title">Hakkımızda</p>
+      <p class="footer-col-text" data-i18n="footer_about_text">Model Ambalaj A.Ş. sürdürülebilirlik, doğaya saygı ve gelecek kuşaklara daha iyi bir dünya bırakmak adına 2020 yılında "Saplı kraft çanta", "Sapsız kraft çanta", "Die cut kraft çanta" üretimi amacıyla faaliyetine başlamıştır.</p>
+    </div>
+    <!-- Bağlantılar -->
+    <div>
+      <p class="footer-col-title" data-i18n="footer_links_title">Bağlantılar</p>
+      <div class="footer-links-grid">
+        <div class="footer-links-col">
+          <a href="#" data-i18n="footer_l1">Hakkımızda</a>
+          <a href="#" data-i18n="footer_l2">Ürünlerimiz</a>
+          <a href="#" data-i18n="footer_l3">Politikalarımız</a>
+        </div>
+        <div class="footer-links-col">
+          <a href="#" data-i18n="footer_l4">Sertifikalarımız</a>
+          <a href="#" data-i18n="footer_l5">Üretim Tesisimiz</a>
+          <a href="#" data-i18n="footer_l6">İletişim</a>
+        </div>
+      </div>
+    </div>
+    <!-- Newsletter -->
+    <div>
+      <p class="footer-col-title" data-i18n="footer_news_title">Gelişmelerden Haberdar Olun</p>
+      <div class="footer-email-wrap">
+        <input class="footer-email-input" type="email" data-i18n-ph="footer_email_ph" placeholder="E-Mail Adresiniz">
+        <button class="footer-email-btn" data-i18n="footer_email_btn">Ekle</button>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-bottom-left">
+      <img class="footer-bottom-logo"
+           src="https://modelambalajpanel.com.tr/Content/assets/img/model-white-logo.png"
+           alt="Model Ambalaj">
+      <span class="footer-bottom-copy">2026 &copy; <a href="#">Model Ambalaj</a></span>
+    </div>
+    <div class="footer-bottom-right">
+      <a href="#" data-i18n="footer_support">Teknik Destek</a>
+      <a href="#" data-i18n="footer_contact">İletişim</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  /* ── Çeviriler ── */
+  const T = {
+    tr: {
+      header: 'Model Ambalaj | Müşteri Paneli',
+      intro_title: 'Değerli Pırıl Başıbüyük,',
+      intro_text: 'Model Ambalaj olarak, size en iyi hizmeti sunmayı hedefliyoruz. Bu doğrultuda, görüşlerinizi öğrenmek için aşağıdaki anketi hazırladık. Cevaplarınız, hizmet kalitemizi geliştirmemize yardımcı olacaktır. İlginiz için teşekkür eder, iş birliğimizin devamını dileriz.',
+      btn_start: 'Başla', btn_back: 'Geri', btn_next: 'İleri', btn_send: 'Gönder', btn_home: 'Ana Sayfaya Dön',
+      s0_title: 'Genel Değerlendirme', s0_sub: 'Genel performansımızı nasıl değerlendirirsiniz?',
+      s0q1: 'Firmamızın güvenilirlik imajını nasıl değerlendirirsiniz ?',
+      s0q2: 'Firmamızın yeniliklere ve gelişmelere açıklığını nasıl değerlendirirsiniz ?',
+      s0q3: 'Firmamızda aradığınız kişiye kolayca ulaşabiliyor musunuz ?',
+      s0q4: 'Sunduğumuz ürün/hizmetlerin fayda-maliyet oranını nasıl değerlendirirsiniz ?',
+      s0q5: 'Problemlere çözüm odaklı yaklaşımımızı nasıl değerlendirirsiniz ?',
+      s1_title: 'Ürün Kalitesi', s1_sub: 'Ürün kalitelerimizi nasıl buluyorsunuz?',
+      s1q1: 'Ürünlerimizin istenilen kalite değerlerine uygunluğunu nasıl değerlendirirsiniz ?',
+      s1q2: 'Ürünlerimizin ambalajlama ve tanımlama kalitesinin beklentilere uygunluğunu nasıl değerlendirirsiniz ?',
+      s1q3: 'Ürün güvenliği ve hijyen standartlarımızı nasıl değerlendirirsiniz ?',
+      s1q4: 'Ürün kalitesinde standardizasyon seviyemizi nasıl değerlendirirsiniz ?',
+      s2_title: 'Sipariş ve Teslimat', s2_sub: 'Sipariş ve teslimat süreçlerimizi nasıl değerlendirirsiniz?',
+      s2q1: 'Siparişlerinize hızlı onay verilmesini nasıl değerlendirirsiniz ?',
+      s2q2: 'Beklenmedik durumlarda tarafınıza yapılan bilgilendirmeyi nasıl değerlendirirsiniz ?',
+      s2q3: 'Sevkiyatlarda termin sürelerine uyumumuzu nasıl değerlendirirsiniz ?',
+      s3_title: 'Şikayet Yönetimi', s3_sub: 'Olası sorunlardaki çözüm yaklaşımımızı nasıl buluyorsunuz?',
+      s3q1: 'Müşteri şikayetlerine gösterdiğimiz duyarlılığı nasıl değerlendirirsiniz ?',
+      s3q2: 'Şikayetler için alınan düzeltici faaliyetlerin zamanında gerçekleştirilmesini nasıl değerlendirirsiniz ?',
+      s3q3: 'Gerçekleştirilen düzeltici faaliyetlerle ilgili bilgilendirmeyi nasıl değerlendirirsiniz ?',
+      s3q4: 'Şikayetler için alınan düzeltici faaliyetlerin etkinliğini nasıl değerlendirirsiniz ?',
+      last4: 'Son 4 yanıt!', ta_ph: 'Görüşlerinizi buraya yazabilirsiniz... (İsteğe bağlı)',
+      opt_vg: 'Çok İyi', opt_g: 'İyi', opt_m: 'Orta', opt_b: 'Kötü', opt_vb: 'Çok Kötü',
+      ty_title: 'Teşekkür Ederiz!',
+      ty_text: 'Anketimize katılımınız için teşekkür ederiz. Değerli geri bildiriminiz doğrultusunda firmanızın adını en iyi şekilde temsil etmeye devam edeceğiz.',
+      toast: 'Lütfen tüm soruları cevaplayın.',
+      footer_about_title: 'Hakkımızda',
+      footer_about_text: 'Model Ambalaj A.Ş. sürdürülebilirlik, doğaya saygı ve gelecek kuşaklara daha iyi bir dünya bırakmak adına 2020 yılında "Saplı kraft çanta", "Sapsız kraft çanta", "Die cut kraft çanta" üretimi amacıyla faaliyetine başlamıştır.',
+      footer_links_title: 'Bağlantılar',
+      footer_l1: 'Hakkımızda', footer_l2: 'Ürünlerimiz', footer_l3: 'Politikalarımız',
+      footer_l4: 'Sertifikalarımız', footer_l5: 'Üretim Tesisimiz', footer_l6: 'İletişim',
+      footer_news_title: 'Gelişmelerden Haberdar Olun',
+      footer_email_ph: 'E-Mail Adresiniz', footer_email_btn: 'Ekle',
+      footer_support: 'Teknik Destek', footer_contact: 'İletişim'
+    },
+    en: {
+      header: 'Model Packaging | Customer Panel',
+      intro_title: 'Dear Pırıl Başıbüyük,',
+      intro_text: 'At Model Ambalaj, we aim to provide you with the best service. With this in mind, we have prepared the following survey to learn your opinions. Your answers will help us improve our service quality. Thank you for your interest and we look forward to our continued cooperation.',
+      btn_start: 'Start', btn_back: 'Back', btn_next: 'Next', btn_send: 'Submit', btn_home: 'Return to Homepage',
+      s0_title: 'General Evaluation', s0_sub: 'How do you evaluate our overall performance?',
+      s0q1: 'How do you evaluate our company\'s reliability image?',
+      s0q2: 'How do you evaluate our company\'s openness to innovations and developments?',
+      s0q3: 'Can you easily reach the person you are looking for at our company?',
+      s0q4: 'How do you evaluate the cost-benefit ratio of the products/services we offer?',
+      s0q5: 'How do you evaluate our solution-oriented approach to problems?',
+      s1_title: 'Product Quality', s1_sub: 'How do you find our product quality?',
+      s1q1: 'How do you evaluate the conformity of our products to the desired quality values?',
+      s1q2: 'How do you evaluate the conformity of our packaging and labeling quality to expectations?',
+      s1q3: 'How do you evaluate our product safety and hygiene standards?',
+      s1q4: 'How do you evaluate our standardization level in product quality?',
+      s2_title: 'Order & Delivery', s2_sub: 'How do you evaluate our order and delivery processes?',
+      s2q1: 'How do you evaluate the speed of order approval?',
+      s2q2: 'How do you evaluate the information provided to you in unexpected situations?',
+      s2q3: 'How do you evaluate our compliance with delivery deadlines?',
+      s3_title: 'Complaint Management', s3_sub: 'How do you find our solution approach to potential issues?',
+      s3q1: 'How do you evaluate our sensitivity to customer complaints?',
+      s3q2: 'How do you evaluate the timely implementation of corrective actions for complaints?',
+      s3q3: 'How do you evaluate the information provided about corrective actions taken?',
+      s3q4: 'How do you evaluate the effectiveness of corrective actions taken for complaints?',
+      last4: 'Last 4 responses!', ta_ph: 'You can write your comments here... (Optional)',
+      opt_vg: 'Very Good', opt_g: 'Good', opt_m: 'Average', opt_b: 'Poor', opt_vb: 'Very Poor',
+      ty_title: 'Thank You!',
+      ty_text: 'Thank you for participating in our survey. We will continue to represent your company in the best way possible in line with your valuable feedback.',
+      toast: 'Please answer all questions.',
+      footer_about_title: 'About Us',
+      footer_about_text: 'Model Ambalaj Inc. started its operations in 2020 with the purpose of producing "Handled kraft bags", "Flat kraft bags", and "Die cut kraft bags" to leave a better world for future generations with sustainability and respect for nature.',
+      footer_links_title: 'Links',
+      footer_l1: 'About Us', footer_l2: 'Our Products', footer_l3: 'Our Policies',
+      footer_l4: 'Our Certificates', footer_l5: 'Production Facility', footer_l6: 'Contact',
+      footer_news_title: 'Stay Up to Date',
+      footer_email_ph: 'Your E-Mail Address', footer_email_btn: 'Subscribe',
+      footer_support: 'Technical Support', footer_contact: 'Contact'
+    }
+  };
+
+  let currentLang = 'tr';
+
+  function setLang(lang) {
+    currentLang = lang;
+    const t = T[lang];
+
+    // Buton aktif durumu
+    document.querySelectorAll('.lang-btn').forEach((btn, i) => {
+      btn.classList.toggle('active', (i === 0 && lang === 'tr') || (i === 1 && lang === 'en'));
+    });
+
+    // Metin elemanları
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (t[key] !== undefined) el.textContent = t[key];
+    });
+
+    // Placeholder'lar (textarea + input)
+    document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+      const key = el.getAttribute('data-i18n-ph');
+      if (t[key] !== undefined) el.placeholder = t[key];
+    });
+  }
+
+  /* ── Radio seçim rengi ── */
+  document.querySelectorAll('.radio-opt input[type="radio"]').forEach(r => {
+    r.addEventListener('change', function() {
+      document.querySelectorAll(`input[name="${this.name}"]`).forEach(x =>
+        x.closest('.radio-opt').classList.remove('sel')
+      );
+      this.closest('.radio-opt').classList.add('sel');
+    });
+  });
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goIntro() { showScreen('s-intro'); }
+
+  function validate(screenId) {
+    const screen = document.getElementById(screenId);
+    for (const b of screen.querySelectorAll('.q-block')) {
+      const radios = b.querySelectorAll('input[type="radio"]');
+      if (radios.length && !b.querySelector('input:checked')) return false;
+    }
+    return true;
+  }
+
+  function showToast() {
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  function go(next) {
+    const cur = document.querySelector('.screen.active');
+    const curIdx = cur.id === 's-intro' ? -1 : parseInt(cur.id.replace('s-', ''));
+    if (!isNaN(curIdx) && next > curIdx && cur.id !== 's-intro') {
+      if (!validate(cur.id)) { showToast(); return; }
+    }
+    showScreen('s-' + next);
+  }
+
+  function submitSurvey() {
+    if (!validate('s-3')) { showToast(); return; }
+    showScreen('s-ty');
+  }
+
+  // Sayfa açılışında TR'yi uygula
+  setLang('tr');
+</script>
+</body>
+</html>
